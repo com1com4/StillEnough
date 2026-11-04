@@ -1,3 +1,4 @@
+pub(crate) mod widget_dock;
 mod widget_glass;
 
 use crate::{
@@ -378,18 +379,19 @@ pub fn set_widget_options(
         next.widget_accounts = None;
     }
     let glass_changed = current.widget_display.frosted_glass != next.widget_display.frosted_glass;
+    let apply_glass = glass_changed && !widget_dock::is_parked();
     let widget = app.get_webview_window("widget");
-    if glass_changed {
-        #[cfg(not(windows))]
-        if next.widget_display.frosted_glass {
-            return Err("浮窗毛玻璃仅支持 Windows".into());
-        }
+    #[cfg(not(windows))]
+    if glass_changed && next.widget_display.frosted_glass {
+        return Err("浮窗毛玻璃仅支持 Windows".into());
+    }
+    if apply_glass {
         if let Some(window) = &widget {
             widget_glass::set(window, next.widget_display.frosted_glass)?;
         }
     }
     if let Err(error) = persist_settings(&state, &next) {
-        if glass_changed {
+        if apply_glass {
             if let Some(window) = &widget {
                 let _ = widget_glass::set(window, current.widget_display.frosted_glass);
             }
@@ -400,6 +402,9 @@ pub fn set_widget_options(
     drop(current);
     if let Some(window) = widget {
         let _ = window.set_always_on_top(options.pinned);
+        if !next.widget_display.dock_at_edge {
+            widget_dock::reset_after_disable(&window);
+        }
     }
     publish(&app, &state);
     Ok(next)
@@ -465,6 +470,9 @@ fn build_widget_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> 
             widget_glass::forget(widget_hwnd);
         }
         if let tauri::WindowEvent::Moved(position) = event {
+            if widget_dock::is_parked() {
+                return;
+            }
             let position = (position.x, position.y);
             if position == (-32000, -32000) {
                 return;
@@ -488,6 +496,7 @@ fn build_widget_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> 
             });
         }
     });
+    widget_dock::attach(&window);
     Ok(window)
 }
 
@@ -555,6 +564,13 @@ pub async fn set_widget_visible(
     state: State<'_, AppState>,
 ) -> Result<bool, String> {
     let actual = apply_widget_visibility(&app, &state, visible)?;
+    if !visible {
+        if let Some(window) = app.get_webview_window("widget") {
+            if let Err(error) = widget_dock::reset_after_hide(&window).await {
+                eprintln!("无法解除隐藏浮窗的停靠：{error}");
+            }
+        }
+    }
     record_widget_visibility(&app, &state, actual)?;
     Ok(actual)
 }

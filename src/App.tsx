@@ -82,6 +82,7 @@ const defaultSettings = (): AppSettings => ({
   widgetPinned: true,
   widgetAccounts: null,
   widgetDisplay: {
+    dockAtEdge: true,
     frostedGlass: false,
     fadeWhenIdle: true,
     idleOpacity: 10,

@@ -63,7 +63,7 @@ pub(crate) fn set_tray_widget_label(visible: bool) {
     if let Some(slot) = TRAY_WIDGET.get() {
         if let Ok(item) = slot.lock() {
             if let Some(item) = item.as_ref() {
-                let _ = item.set_text(if visible {
+                let _ = item.set_text(if visible && !commands::widget_dock::is_parked() {
                     tray_text("隐藏浮窗", "Hide widget")
                 } else {
                     tray_text("显示浮窗", "Show widget")
@@ -154,6 +154,13 @@ fn create_tray(app: &tauri::App) -> tauri::Result<()> {
             "widget" => {
                 let handle = app.clone();
                 tauri::async_runtime::spawn(async move {
+                    if let Some(window) = handle.get_webview_window("widget") {
+                        match commands::widget_dock::reveal_from_tray(&window).await {
+                            Ok(true) => return,
+                            Ok(false) => {}
+                            Err(error) => eprintln!("无法展开停靠浮窗：{error}"),
+                        }
+                    }
                     if let Some(state) = handle.try_state::<AppState>() {
                         let visible = !widget_is_visible(&handle);
                         let _ = commands::set_widget_visible(visible, handle.clone(), state).await;
@@ -264,6 +271,7 @@ pub fn run() {
             commands::sync_native_theme,
             commands::set_widget_options,
             commands::set_widget_glass_opacity,
+            commands::widget_dock::update_widget_dock,
             commands::set_widget_visible,
             commands::open_main_window,
             commands::quit_app,

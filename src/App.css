@@ -2064,6 +2064,36 @@ html.widget-root #root {
   background: transparent;
   overflow: hidden;
 }
+.widget-shell[data-dock-parked] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  max-width: none;
+  visibility: hidden;
+}
+.widget-dock-tab {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #2263a4;
+  cursor: pointer;
+}
+.widget-dock-tab.is-left {
+  border-radius: 0 5px 5px 0;
+}
+.widget-dock-tab.is-right {
+  border-radius: 5px 0 0 5px;
+}
+.widget-dock-tab:hover,
+.widget-dock-tab:focus-visible {
+  background: #408bd3;
+  outline: 1px solid white;
+  outline-offset: -2px;
+}
 .widget-shell {
   border-radius: 8px;
   background: var(--panel-2);

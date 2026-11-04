@@ -48,16 +48,45 @@ pub fn set(window: &tauri::WebviewWindow, enabled: bool) -> Result<(), String> {
     if !enabled {
         set_opacity(window, 100)?;
     }
-    // DWM's rounded-corner preference is a hint; older Windows can ignore it.
+    if unsafe { apply(hwnd, &mut data) } == 0 {
+        return Err("无法切换浮窗毛玻璃，请使用普通透明模式".into());
+    }
+    set_corner_preference(hwnd, if enabled { 2 } else { 0 });
+    Ok(())
+}
+
+#[cfg(windows)]
+fn set_corner_preference(hwnd: isize, preference: u32) {
+    use std::ffi::c_void;
     #[link(name = "dwmapi")]
     extern "system" {
         fn DwmSetWindowAttribute(hwnd: isize, attr: u32, value: *const c_void, size: u32) -> i32;
     }
-    let preference: u32 = if enabled { 2 } else { 0 };
+    // Older Windows versions can ignore this preference.
     let _ = unsafe { DwmSetWindowAttribute(hwnd, 33, (&preference as *const u32).cast(), 4) };
-    if unsafe { apply(hwnd, &mut data) } == 0 {
-        return Err("无法切换浮窗毛玻璃，请使用普通透明模式".into());
+}
+
+#[cfg(windows)]
+pub fn set_dock_appearance(
+    window: &tauri::WebviewWindow,
+    parked: bool,
+    frosted_glass: bool,
+) -> Result<(), String> {
+    if frosted_glass {
+        set(window, !parked)?;
     }
+    let hwnd = window.hwnd().map_err(|error| error.to_string())?.0 as isize;
+    // The tab draws its own corners; the panel uses the normal DWM preference.
+    set_corner_preference(
+        hwnd,
+        if parked {
+            1
+        } else if frosted_glass {
+            2
+        } else {
+            0
+        },
+    );
     Ok(())
 }
 

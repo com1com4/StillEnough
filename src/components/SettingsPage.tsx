@@ -265,6 +265,16 @@ export function SettingsPage({
           </button>
         </div>
         <div className="settings-row">
+          <div><strong>{t("widget.dockAtEdge")}</strong><span>{t("widget.dockAtEdgeHelp")}</span></div>
+          <label className="switch">
+            <input type="checkbox" aria-label={t("widget.dockAtEdge")} checked={settings.widgetDisplay.dockAtEdge} onChange={(event) =>
+              void onWidgetOptions({ collapsed: settings.widgetCollapsed, pinned: settings.widgetPinned,
+                opacity: settings.widgetOpacity, accounts: settings.widgetAccounts,
+                display: { ...settings.widgetDisplay, dockAtEdge: event.target.checked } })} />
+            <span>{settings.widgetDisplay.dockAtEdge ? t("common.enabled") : t("common.disabled")}</span>
+          </label>
+        </div>
+        <div className="settings-row">
           <div><strong>{t("widget.glass")}</strong><span>{t("widget.glassHelp")}</span></div>
           <label className="switch">
             <input type="checkbox" checked={settings.widgetDisplay.frostedGlass} onChange={(event) =>

@@ -2,7 +2,7 @@ import { providerName } from "../lib/providerPresentation";
 import { t } from "../lib/i18n";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { LogicalPosition, LogicalSize } from "@tauri-apps/api/dpi";
+import { LogicalPosition } from "@tauri-apps/api/dpi";
 import { Menu } from "@tauri-apps/api/menu";
 import { listen } from "@tauri-apps/api/event";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -27,6 +27,7 @@ import { ProviderIcon } from "../components/ProviderIcon";
 import { productBrand } from "../lib/brands";
 import { startWidgetRotation } from "../lib/widgetRotation";
 import { widgetGlassOpacity } from "../lib/widgetGlassOpacity";
+import { useWidgetDock } from "./useWidgetDock";
 
 export function Widget({
   accounts,
@@ -70,6 +71,7 @@ export function Widget({
   const contextMenu = useRef<Menu | null>(null);
   const openingMenu = useRef(false);
   const menuActions = useRef<Record<string, () => void>>({});
+  const dock = useWidgetDock(shell, openingMenu, setOperationError);
 
   // 折叠与置顶由后台设置直接驱动，浮窗不再维护会与之漂移的本地副本。
   const collapsed = settings.widgetCollapsed;
@@ -162,6 +164,7 @@ export function Widget({
       setOperationError(String(reason));
     } finally {
       openingMenu.current = false;
+      dock.scheduleRetract();
     }
   }
   useEffect(() => {
@@ -171,8 +174,7 @@ export function Widget({
       const height = Math.min(420, Math.max(80, Math.ceil(shell.current!.getBoundingClientRect().height)));
       if (height === lastHeight) return;
       lastHeight = height;
-      void getCurrentWindow()
-        .setSize(new LogicalSize(280, height))
+      void invoke("update_widget_dock", { action: { resize: height } })
         .catch((reason: unknown) => setOperationError(String(reason)));
     });
     observer.observe(shell.current);
@@ -192,7 +194,7 @@ export function Widget({
     const update = () => {
       if (disposed) return;
       const interacting = element.matches(":hover, :focus-visible, :has(:focus-visible)");
-      const opacity = widgetGlassOpacity(settings.widgetOpacity, display.idleOpacity, display.fadeWhenIdle, interacting);
+      const opacity = dock.parked ? 100 : widgetGlassOpacity(settings.widgetOpacity, display.idleOpacity, display.fadeWhenIdle, interacting);
       glassOpacityQueue.current = glassOpacityQueue.current.catch(() => {}).then(() =>
         invoke<void>("set_widget_glass_opacity", { opacity }).catch((reason: unknown) => {
           if (!disposed) setOperationError(String(reason));
@@ -212,10 +214,23 @@ export function Widget({
       element.removeEventListener("focusin", updateAfterFocus);
       element.removeEventListener("focusout", updateAfterFocus);
     };
-  }, [display.frostedGlass, display.fadeWhenIdle, display.idleOpacity, settings.widgetOpacity]);
+  }, [display.frostedGlass, display.fadeWhenIdle, display.idleOpacity, settings.widgetOpacity, dock.parked]);
   return (
+    <>
+    {dock.parked && (
+      <button
+        type="button"
+        className={`widget-dock-tab is-${dock.parked}`}
+        aria-label={t("widget.revealDock")}
+        onPointerEnter={dock.scheduleReveal}
+        onPointerLeave={dock.cancel}
+        onClick={dock.reveal}
+      />
+    )}
     <div
       ref={shell}
+      inert={Boolean(dock.parked)}
+      data-dock-parked={dock.parked ? true : undefined}
       className={`widget-shell ${collapsed ? "is-collapsed" : ""} ${!display.frostedGlass && display.fadeWhenIdle ? "fade-when-idle" : ""} ${display.frostedGlass ? "frosted-glass" : ""}`}
       style={
         {
@@ -224,6 +239,9 @@ export function Widget({
         } as CSSProperties
       }
       tabIndex={0}
+      onPointerEnter={dock.cancel}
+      onPointerLeave={dock.scheduleRetract}
+      onBlur={dock.scheduleRetract}
       onContextMenu={(event) => {
         event.preventDefault();
         void showContextMenu(event.clientX, event.clientY);
@@ -371,5 +389,6 @@ export function Widget({
         </div>
       )}
     </div>
+    </>
   );
 }
