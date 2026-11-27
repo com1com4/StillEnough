@@ -1,5 +1,13 @@
 # 当前待办与验证
 
+## v0.5.1 版本更新（2026-11-28）
+
+- [x] 优化主窗体「额度提醒」面板文字大小、对比度与排版间距，区分未读/已读提醒层级，并调大顶部铃铛未读角标。
+- [x] 同步 GUI、CLI、workspace 和 Cargo.lock 本地包版本到 0.5.1，更新中英文 README、版本管理与 [版本说明](docs/releases/v0.5.1.md)。
+- [x] 版本一致性、升版脚本测试 1 项、前端测试 53 项、TypeScript、ESLint 与 Vite 构建通过。
+- [x] GUI 与 CLI release 构建完成，便携 ZIP（`StillEnough-v0.5.1-windows-x64.zip`）的双端版本（0.5.1）、x64 架构、8 文件白名单、逐文件哈希及 `SHA256SUMS.txt` 校验通过。
+- [ ] Windows 桌面窗口实机目视验收主窗体「额度提醒」面板效果待完成。
+
 ## v0.5.0 版本更新（2026-11-05）
 
 - [x] 同步 GUI、CLI、workspace 和 Cargo.lock 本地包版本，更新中英文 README 和 [版本说明](docs/releases/v0.5.0.md)。

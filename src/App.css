@@ -2109,14 +2109,15 @@ html.widget-root #root {
   position: absolute;
   top: -5px;
   right: -5px;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 4px;
-  border-radius: 8px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 9px;
   background: var(--red);
   color: var(--on-accent);
-  font-size: 9px;
-  line-height: 15px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
   text-align: center;
 }
 .alert-panel {
@@ -2130,33 +2131,45 @@ html.widget-root #root {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--line-soft);
 }
 .alert-panel-head strong {
-  color: var(--ink-2);
-  font-size: 11px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
 }
 .alert-panel-actions {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 16px;
+}
+.alert-panel-actions .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
 }
 .alert-list {
   margin: 0;
   padding: 0;
   list-style: none;
-  max-height: 260px;
+  max-height: 320px;
   overflow-y: auto;
 }
 .alert-item button {
   width: 100%;
-  padding: 11px 16px;
+  padding: 14px 18px;
   border: 0;
   border-bottom: 1px solid var(--line-soft);
   background: var(--amber-soft);
   text-align: left;
   cursor: pointer;
   font: inherit;
+}
+.alert-item:last-child button {
+  border-bottom: 0;
 }
 .alert-item.read button {
   background: var(--panel);
@@ -2168,24 +2181,33 @@ html.widget-root #root {
   display: block;
 }
 .alert-title {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.alert-item.read .alert-title {
   color: var(--ink-2);
-  font-size: 11px;
+  font-weight: 500;
 }
 .alert-detail {
-  margin-top: 3px;
-  color: var(--ink-3);
-  font-size: 9px;
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
 }
 .alert-time {
-  margin-top: 4px;
+  margin-top: 5px;
   color: var(--ink-3);
-  font-size: 9px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 .alert-empty {
   margin: 0;
-  padding: 22px 16px;
-  color: var(--ink-3);
-  font-size: 10px;
+  padding: 26px 18px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
   text-align: center;
 }
 .history-controls {

@@ -21,7 +21,7 @@ An AI quota monitor and API balance tracker for the Windows desktop. Check remai
 - **Chinese and English UI**: choose the system language, Simplified Chinese, or English. The main window, widget, and tray share the locally saved preference.
 - **CLI / AI Agent access**: the GUI and CLI ship together. After authorization in the main window, query accounts and quotas or request a background refresh, with JSON output, timeouts, and explicit exit codes.
 
-The current source version is **0.5.0**, in early development. On Windows, drag the widget to an outer left or right edge to tuck it away. Hover over or click the tab to reveal it. You can disable edge docking in Settings. See the [release notes (Chinese)](docs/releases/v0.5.0.md).
+The current source version is **0.5.1**, in early development. This release improves font sizes, contrast, and spacing in the main window's quota alerts panel. See the [release notes (Chinese)](docs/releases/v0.5.1.md).
 
 ## Screenshots
 
