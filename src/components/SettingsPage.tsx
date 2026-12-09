@@ -360,6 +360,32 @@ export function SettingsPage({
             </div>
           </div>
         )}
+        <div className="settings-row">
+          <div>
+            <strong>{t("widget.width")}</strong>
+            <span>{t("widget.widthHelp")}</span>
+          </div>
+          <div className="settings-inline">
+            <input
+              type="range"
+              aria-label={t("widget.width")}
+              min={240}
+              max={440}
+              step={10}
+              value={settings.widgetDisplay.width}
+              onChange={(event) =>
+                void onWidgetOptions({
+                  collapsed: settings.widgetCollapsed,
+                  pinned: settings.widgetPinned,
+                  opacity: settings.widgetOpacity,
+                  accounts: settings.widgetAccounts,
+                  display: { ...settings.widgetDisplay, width: Number(event.target.value) },
+                })
+              }
+            />
+            <span className="settings-hint">{settings.widgetDisplay.width}px</span>
+          </div>
+        </div>
         <div className="settings-row column">
           <div>
             <strong>{t("widget.content")}</strong>
@@ -368,6 +394,7 @@ export function SettingsPage({
           <div className="settings-inline">
             {(
               [
+                ["showProductName", t("widget.productName")],
                 ["showAlias", t("account.alias")],
                 ["showProgress", t("widget.progress")],
                 ["showReset", t("metric.resetTime")],

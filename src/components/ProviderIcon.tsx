@@ -3,7 +3,7 @@ import { productBrand } from "../lib/brands";
 
 export function ProviderIcon({ product }: { product: string }) {
   const brand = productBrand(product);
-  return brand ? (
+  return brand?.icon ? (
     <span
       className="provider-icon"
       role="img"

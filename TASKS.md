@@ -1,5 +1,15 @@
 # 当前待办与验证
 
+## Antigravity · agy CLI 接入（2026-12-09）
+
+- [x] 新增 `antigravity_cli`（`cli://antigravity/usage`）适配器：在 `stillenough-core` 注册契约、网络类型（`network_kind`）与专属错误码（`agy_cli_not_found`、`agy_cli_incompatible`、`agy_auth_required`、`agy_quota_unavailable`、`agy_query_failed`），在桌面后端实现 `src-tauri/src/providers/antigravity_cli.rs`。
+- [x] 仅通过用户授权调用本机官方 `agy usage --json` 只读查询，自动搜索进程/注册表 `PATH` 及 Windows 默认目录 `%LOCALAPPDATA%\agy\bin`，进程内缓存已验证路径并使用非交互环境变量与进程组隔离；不读取或改写登录文件，不透传原始 stderr。
+- [x] 优化连接编辑器与浮窗展示：CLI 托管网络默认跟随系统、去除重复「网络方式」标签并调大提示字号；浮窗新增「浮窗宽度」滑块（`240–440px`）与「产品名称」开关、支持多分组窗口每 6 秒轮换及短品牌名展示。
+- [x] 解析 `command.data.groups[].buckets[]` 中的 `remaining_fraction`（0–1 剩余比例）与可选 RFC3339 `reset_time`，按模型分组与短周期优先排序展示；补齐前端产品选择器、中英文文案、合成脱敏 fixture（`fixtures/providers/antigravity-cli.json`）及文档 `docs/providers/antigravity_cli.md`。
+- [x] 自动检查：`cargo fmt --all -- --check`、`cargo clippy --workspace --all-targets --locked -- -D warnings`、`pnpm typecheck`、`pnpm lint`、`pnpm test`（版本脚本 1 项 + Vitest 54 项）、`pnpm build` 全部通过；`stillenough-core` 16 项、`stillenough-cli` 1 项、`providers::antigravity_cli` 6 项离线测试及 `live_agy_cli_read_only_query` 本机实测（`agy.exe` 1.5.27）通过。
+- [x] 说明：完整 `cargo test --workspace --locked -- --test-threads=1` 中 `stillenough` 121 项通过、8 项忽略、1 项既有测试 `services::connections::tests::a_successful_refresh_records_one_alert_and_prunes_by_configured_retention` 因硬编码旧日期 `2026-10-01T03:00:00Z` 距当前日期超过 30 天保留期被清理而失败（与本次改动无关）。
+- [ ] Windows 桌面主窗口与浮窗完整添加/测试/保存/定时刷新交互、未登录与限流/耗尽（0%）场景的真实 `agy` 输出验收待完成。
+
 ## v0.5.1 版本更新（2026-11-28）
 
 - [x] 优化主窗体「额度提醒」面板文字大小、对比度与排版间距，区分未读/已读提醒层级，并调大顶部铃铛未读角标。

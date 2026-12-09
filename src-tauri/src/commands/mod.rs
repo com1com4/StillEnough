@@ -359,6 +359,10 @@ pub fn set_widget_options(
     if let Some(mut display) = options.display {
         display.max_accounts = display.max_accounts.clamp(1, 8);
         display.idle_opacity = display.idle_opacity.clamp(1, 100);
+        display.width = display.width.clamp(
+            crate::domain::models::MIN_WIDGET_WIDTH,
+            crate::domain::models::MAX_WIDGET_WIDTH,
+        );
         next.widget_display = display;
     }
     next.widget_collapsed = options.collapsed;
@@ -379,6 +383,7 @@ pub fn set_widget_options(
         next.widget_accounts = None;
     }
     let glass_changed = current.widget_display.frosted_glass != next.widget_display.frosted_glass;
+    let width_changed = current.widget_display.width != next.widget_display.width;
     let apply_glass = glass_changed && !widget_dock::is_parked();
     let widget = app.get_webview_window("widget");
     #[cfg(not(windows))]
@@ -402,6 +407,9 @@ pub fn set_widget_options(
     drop(current);
     if let Some(window) = widget {
         let _ = window.set_always_on_top(options.pinned);
+        if width_changed {
+            widget_dock::apply_width(&window, next.widget_display.width);
+        }
         if !next.widget_display.dock_at_edge {
             widget_dock::reset_after_disable(&window);
         }
@@ -431,14 +439,22 @@ pub fn set_widget_glass_opacity(
 /// Building it hidden and letting the caller show it avoids a visible flash at
 /// the default position before the saved one is applied.
 fn build_widget_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
+    let state = app.state::<AppState>();
+    let initial_width = {
+        let settings = lock(&state.settings)?;
+        f64::from(settings.widget_display.width.clamp(
+            crate::domain::models::MIN_WIDGET_WIDTH,
+            crate::domain::models::MAX_WIDGET_WIDTH,
+        ))
+    };
     let window = WebviewWindowBuilder::new(
         app,
         "widget",
         WebviewUrl::App("index.html?view=widget".into()),
     )
     .title("额度浮窗")
-    .inner_size(280.0, 185.0)
-    .min_inner_size(280.0, 80.0)
+    .inner_size(initial_width, 185.0)
+    .min_inner_size(f64::from(crate::domain::models::MIN_WIDGET_WIDTH), 80.0)
     .always_on_top(true)
     .skip_taskbar(true)
     .decorations(false)
@@ -448,7 +464,6 @@ fn build_widget_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> 
     .resizable(false)
     .build()
     .map_err(|e| e.to_string())?;
-    let state = app.state::<AppState>();
     let mut settings = lock(&state.settings)?;
     if settings.widget_display.frosted_glass {
         if let Err(error) = widget_glass::set(&window, true) {

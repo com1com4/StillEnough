@@ -3,6 +3,7 @@ import { t } from "./i18n";
 
 // Presentation metadata lives beside provider localization, never in business pages.
 const entries: Record<string, [string, string, string]> = {
+  antigravity_cli: ["Antigravity", "agy CLI", "default"],
   codex: ["OpenAI", "Codex · app-server", "default"],
   codex_http: ["OpenAI", "Codex · HTTP", "default"],
   claude_code: ["Anthropic", "Claude Code", "default"],

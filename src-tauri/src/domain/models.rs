@@ -253,6 +253,10 @@ impl AppSettings {
         }
         self.widget_display.idle_opacity = self.widget_display.idle_opacity.clamp(1, 100);
         self.widget_display.max_accounts = self.widget_display.max_accounts.clamp(1, 8);
+        self.widget_display.width = self
+            .widget_display
+            .width
+            .clamp(MIN_WIDGET_WIDTH, MAX_WIDGET_WIDTH);
         self.widget_opacity = self
             .widget_opacity
             .clamp(MIN_WIDGET_OPACITY, MAX_WIDGET_OPACITY);
@@ -267,6 +271,10 @@ impl AppSettings {
         self
     }
 }
+pub const MIN_WIDGET_WIDTH: u16 = 240;
+pub const MAX_WIDGET_WIDTH: u16 = 440;
+pub const DEFAULT_WIDGET_WIDTH: u16 = 280;
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct WidgetDisplay {
@@ -274,10 +282,12 @@ pub struct WidgetDisplay {
     pub frosted_glass: bool,
     pub fade_when_idle: bool,
     pub idle_opacity: u8,
+    pub show_product_name: bool,
     pub show_alias: bool,
     pub show_progress: bool,
     pub show_reset: bool,
     pub max_accounts: u8,
+    pub width: u16,
 }
 impl Default for WidgetDisplay {
     fn default() -> Self {
@@ -286,10 +296,12 @@ impl Default for WidgetDisplay {
             frosted_glass: false,
             fade_when_idle: true,
             idle_opacity: 10,
+            show_product_name: true,
             show_alias: false,
             show_progress: true,
             show_reset: true,
             max_accounts: 4,
+            width: DEFAULT_WIDGET_WIDTH,
         }
     }
 }
@@ -498,9 +510,11 @@ mod widget_display_tests {
         assert!(settings.widget_display.dock_at_edge);
         assert!(settings.widget_display.fade_when_idle);
         assert_eq!(settings.widget_display.idle_opacity, 10);
+        assert!(settings.widget_display.show_product_name);
         assert!(!settings.widget_display.show_alias);
         assert!(settings.widget_display.show_progress);
         assert!(settings.widget_display.show_reset);
+        assert_eq!(settings.widget_display.width, DEFAULT_WIDGET_WIDTH);
     }
     #[test]
     fn idle_opacity_defaults_for_existing_display_and_clamps_stored_values() {
@@ -522,10 +536,12 @@ mod widget_display_tests {
                 frosted_glass: true,
                 fade_when_idle: false,
                 idle_opacity: 25,
+                show_product_name: false,
                 show_alias: true,
                 show_progress: false,
                 show_reset: false,
                 max_accounts: 255,
+                width: 999,
             },
             ..AppSettings::default()
         };
@@ -534,14 +550,19 @@ mod widget_display_tests {
             .unwrap()
             .sanitize();
         assert_eq!(restored.widget_display.max_accounts, 8);
+        assert_eq!(restored.widget_display.width, MAX_WIDGET_WIDTH);
         assert!(restored.widget_display.frosted_glass);
         assert!(!restored.widget_display.dock_at_edge);
         assert!(!restored.widget_display.fade_when_idle);
         assert_eq!(restored.widget_display.idle_opacity, 25);
+        assert!(!restored.widget_display.show_product_name);
         assert!(restored.widget_display.show_alias);
         assert!(!restored.widget_display.show_progress);
         assert!(!restored.widget_display.show_reset);
         settings.widget_display.max_accounts = 0;
-        assert_eq!(settings.sanitize().widget_display.max_accounts, 1);
+        settings.widget_display.width = 100;
+        let sanitized = settings.sanitize();
+        assert_eq!(sanitized.widget_display.max_accounts, 1);
+        assert_eq!(sanitized.widget_display.width, MIN_WIDGET_WIDTH);
     }
 }

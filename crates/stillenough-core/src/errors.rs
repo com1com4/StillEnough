@@ -6,6 +6,7 @@ pub fn classify(code: &str) -> (&'static str, Status, i32) {
         "ok" => ("ok", Ok, 0),
         "idle" | "unknown" => ("unknown", Unknown, 0),
         "cli_quota_unavailable" => ("cli_quota_unavailable", Unknown, 5),
+        "agy_quota_unavailable" => ("agy_quota_unavailable", Unknown, 5),
         "invalid_arguments" => ("invalid_arguments", Error, 2),
         "desktop_unavailable" => ("desktop_unavailable", Unknown, 3),
         "not_initialized" => ("not_initialized", Unknown, 3),
@@ -14,6 +15,7 @@ pub fn classify(code: &str) -> (&'static str, Status, i32) {
         "local_login_expired" => ("local_login_expired", Expired, 4),
         "auth_required" => ("auth_required", AuthRequired, 4),
         "cli_auth_required" => ("cli_auth_required", AuthRequired, 4),
+        "agy_auth_required" => ("agy_auth_required", AuthRequired, 4),
         "local_login_required" => ("local_login_required", AuthRequired, 4),
         "local_credentials_unavailable" => ("local_credentials_unavailable", AuthRequired, 4),
         "cli_authorization_required" => ("cli_authorization_required", Forbidden, 4),
@@ -31,6 +33,8 @@ pub fn classify(code: &str) -> (&'static str, Status, i32) {
         "cli_proxy_unsupported" => ("cli_proxy_unsupported", Unsupported, 5),
         "cli_not_found" => ("cli_not_found", Unsupported, 5),
         "codex_cli_not_found" => ("codex_cli_not_found", Unsupported, 5),
+        "agy_cli_not_found" => ("agy_cli_not_found", Unsupported, 5),
+        "agy_cli_incompatible" => ("agy_cli_incompatible", Unsupported, 5),
         "rate_limited" => ("rate_limited", RateLimited, 6),
         "refresh_cooldown" => ("refresh_cooldown", Busy, 6),
         "refresh_in_progress" => ("refresh_in_progress", Busy, 6),
@@ -54,6 +58,7 @@ pub fn classify(code: &str) -> (&'static str, Status, i32) {
         "cli_identity_mismatch" => ("cli_identity_mismatch", Error, 10),
         "cli_launch_failed" => ("cli_launch_failed", Error, 10),
         "cli_query_failed" => ("cli_query_failed", Error, 10),
+        "agy_query_failed" => ("agy_query_failed", Error, 10),
         "fresh_required" => ("fresh_required", Unknown, 11),
         "not_found" => ("not_found", Unknown, 12),
         "operation_lost" => ("operation_lost", Unknown, 12),
@@ -84,6 +89,7 @@ pub fn safe_error(code: &str, account: Option<String>) -> SafeError {
             "local_login_expired"
             | "auth_required"
             | "cli_auth_required"
+            | "agy_auth_required"
             | "local_login_required"
             | "local_credentials_unavailable" => "请在主窗口核对连接并通过官方客户端重新登录",
             _ => "操作未完成；请根据错误码在主窗口核查",

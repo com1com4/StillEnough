@@ -28,6 +28,7 @@ export function providerOptionLabel(provider: ProviderDescriptor): string {
   const name = providerName(provider.id, provider.name);
   if (!provider.supported) return `${name} · ${localizeProvider(provider).status}`;
   const experimental = [
+    "antigravity_cli",
     "bailian_api",
     "bailian_token_plan",
     "minimax_api_intl",

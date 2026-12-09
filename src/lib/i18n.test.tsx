@@ -149,6 +149,9 @@ describe("quota semantics survive language changes", () => {
     expect(metricLabel("可用余额 · USD")).toBe("Available balance · USD");
     expect(metricLabel("自定义额度池")).toBe("自定义额度池");
     expect(metricLabel("自定义周额度池")).toBe("自定义周额度池");
+    expect(metricLabel("Gemini · 5小时额度")).toBe("Gemini · 5-hour quota");
+    expect(metricLabel("Claude / GPT · 周额度")).toBe("Claude / GPT · Weekly quota");
+    expect(shortLabel("Gemini · 5小时额度")).toBe("Gemini · 5h");
     expect(shortLabel("周额度")).toBe("Week");
     expect(fetchStatusLabel("rate_limited")).toBe("Rate limited · waiting to retry");
     expect(fetchStatusLabel("账号不存在")).toBe("Account does not exist");
@@ -161,6 +164,7 @@ describe("quota semantics survive language changes", () => {
 it("localizes all registered provider copy without altering connection configuration", () => {
   applyLanguage("en");
   const ids = [
+    "antigravity_cli",
     "codex",
     "codex_http",
     "claude_code",

@@ -53,6 +53,7 @@ export interface ProviderDescriptor {
   setupInstructions: string;
   authorizationLabel: string;
   networkNote: string;
+  networkKind?: string;
 }
 export interface ProbeResult {
   metrics: QuotaMetric[];
@@ -64,10 +65,12 @@ export interface WidgetDisplay {
   frostedGlass: boolean;
   fadeWhenIdle: boolean;
   idleOpacity: number;
+  showProductName: boolean;
   showAlias: boolean;
   showProgress: boolean;
   showReset: boolean;
   maxAccounts: number;
+  width: number;
 }
 export interface AppSettings {
   language: import("./i18n").LanguagePreference;

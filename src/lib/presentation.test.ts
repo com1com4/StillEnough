@@ -239,6 +239,31 @@ it("百分比消除浮点尾数，保留一位有效显示小数", () => {
   expect(widgetMetricLabel("Kimi 5小时额度")).toBe("5h");
   expect(widgetMetricLabel("Kimi Code 月额度")).toBe("Code 月");
   expect(widgetMetricLabel("Kimi 会员共享月额度")).toBe("共享月");
+  expect(widgetMetricLabel("Gemini · 5小时额度")).toBe("Gemini 5h");
+  expect(widgetMetricLabel("Claude / GPT · 周额度")).toBe("Claude/GPT 周");
+});
+
+it("浮窗多分组多窗口按模型分组轮换，每次显示一组且不删原数据", () => {
+  const metrics = [
+    { metricId: "agy_gemini-5h", label: "Gemini · 5小时额度" },
+    { metricId: "agy_gemini-weekly", label: "Gemini · 周额度" },
+    { metricId: "agy_3p-5h", label: "Claude / GPT · 5小时额度" },
+    { metricId: "agy_3p-weekly", label: "Claude / GPT · 周额度" },
+  ] as QuotaMetric[];
+  const account = { metrics } as Account;
+  expect(rotatingWidgetMetrics(account, 0).map((m) => m.metricId)).toEqual([
+    "agy_gemini-5h",
+    "agy_gemini-weekly",
+  ]);
+  expect(rotatingWidgetMetrics(account, 1).map((m) => m.metricId)).toEqual([
+    "agy_3p-5h",
+    "agy_3p-weekly",
+  ]);
+  expect(rotatingWidgetMetrics(account, 2).map((m) => m.metricId)).toEqual([
+    "agy_gemini-5h",
+    "agy_gemini-weekly",
+  ]);
+  expect(account.metrics).toHaveLength(4);
 });
 
 it("各渠道额度名称统一为主窗口中文与浮窗短名称", () => {

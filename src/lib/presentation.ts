@@ -9,16 +9,40 @@ export function percentText(value: number) {
 }
 
 export function widgetMetricLabel(label: string) {
-  return shortLabel(label.replace(/^Kimi 会员共享月额度$/, "共享月额度").replace(/^Kimi /, ""));
+  return shortLabel(
+    label
+      .replace(/^Kimi 会员共享月额度$/, "共享月额度")
+      .replace(/^Kimi /, "")
+      .replace(/^Claude \/ GPT · /, "Claude/GPT ")
+      .replace(/^Gemini · /, "Gemini "),
+  );
 }
 
-/** Keep rate windows fixed while sharing one slot between explicit monthly pools. */
+/** Keep rate windows fixed while sharing one slot between explicit monthly pools,
+ * or rotate grouped multi-pool quotas (such as Antigravity model groups) one group per row. */
 export function rotatingWidgetMetrics(account: Account, phase: number) {
   const metrics = widgetMetrics(account);
   const monthly = metrics.filter((m) => ["monthly_total", "monthly_code"].includes(m.metricId));
-  if (monthly.length < 2) return metrics;
-  const selected = monthly[phase % monthly.length];
-  return [...metrics.filter((metric) => !monthly.includes(metric)), selected];
+  if (monthly.length >= 2) {
+    const selected = monthly[phase % monthly.length];
+    return [...metrics.filter((metric) => !monthly.includes(metric)), selected];
+  }
+  if (metrics.length > 2 && metrics.every((m) => m.label.includes(" · "))) {
+    const groups: QuotaMetric[][] = [];
+    const indexByGroup = new Map<string, number>();
+    for (const metric of metrics) {
+      const group = metric.label.split(" · ", 1)[0];
+      const existing = indexByGroup.get(group);
+      if (existing === undefined) {
+        indexByGroup.set(group, groups.length);
+        groups.push([metric]);
+      } else {
+        groups[existing].push(metric);
+      }
+    }
+    if (groups.length >= 2) return groups[phase % groups.length];
+  }
+  return metrics;
 }
 
 /** Keep observed decimal text intact; only the widget hides an unknown currency. */

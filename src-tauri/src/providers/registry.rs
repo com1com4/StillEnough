@@ -1,9 +1,11 @@
 use super::{
-    bailian_cli::BailianCliProvider, deepseek::DeepSeekProvider, plans::PlanProvider, Provider,
+    antigravity_cli::AntigravityCliProvider, bailian_cli::BailianCliProvider,
+    deepseek::DeepSeekProvider, plans::PlanProvider, Provider,
 };
 use crate::domain::models::ProviderDescriptor;
 pub fn get_provider(id: &str) -> Option<Box<dyn Provider>> {
     match id {
+        "antigravity_cli" => Some(Box::new(AntigravityCliProvider)),
         "codex_http" => Some(Box::new(super::codex_http::CodexHttpProvider)),
         "codex" => Some(Box::new(super::codex::CodexProvider)),
         "claude_code" => Some(Box::new(super::claude::ClaudeProvider)),
@@ -48,8 +50,9 @@ mod tests {
                 get_provider(descriptor.id).expect("catalog entry has a desktop adapter");
             assert_eq!(
                 serde_json::to_value(provider.descriptor()).unwrap(),
-                serde_json::to_value(descriptor).unwrap()
+                serde_json::to_value(&descriptor).unwrap()
             );
+            assert_eq!(provider.network_kind(), descriptor.network_kind);
         }
     }
 }

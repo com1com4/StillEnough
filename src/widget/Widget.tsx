@@ -236,6 +236,7 @@ export function Widget({
         {
           "--widget-opacity": settings.widgetOpacity / 100,
           "--widget-idle-opacity": display.idleOpacity / 100,
+          "--widget-width": `${display.width}px`,
         } as CSSProperties
       }
       tabIndex={0}
@@ -272,9 +273,11 @@ export function Widget({
         </div>
       ) : (
         <div className="widget-rows">
-          {visibleAccounts.slice(0, display.maxAccounts).map((account) => (
+          {visibleAccounts.slice(0, display.maxAccounts).map((account) => {
+            const iconOnly = !display.showProductName && !display.showAlias;
+            return (
             <button
-              className="widget-row"
+              className={`widget-row ${iconOnly ? "is-icon-only" : ""}`}
               key={account.id}
               onMouseEnter={() => {
                 hoveredAccount.current = account.id;
@@ -301,10 +304,12 @@ export function Widget({
                 {display.showAlias && <small className="widget-alias">{account.alias}</small>}
                 <span className="widget-product">
                   <ProviderIcon product={account.productName} />
-                  <span>
-                    {productBrand(account.productName)?.name ??
-                      providerName(account.providerId, account.productName)}
-                  </span>
+                  {display.showProductName && (
+                    <span>
+                      {productBrand(account.productName)?.name ??
+                        providerName(account.providerId, account.productName)}
+                    </span>
+                  )}
                 </span>
                 <small className="widget-account-status" aria-live="polite">
                   {account.refreshing
@@ -357,7 +362,7 @@ export function Widget({
                             ) : metric.kind === "quota" ? (
                               <>
                                 <span>{widgetMetricLabel(metric.label)}</span>
-                                {display.showReset && (
+                                {display.showReset && metric.resetsAt && (
                                   <span className="widget-metric-reset">{resetLabel(metric.resetsAt)}</span>
                                 )}
                               </>
@@ -378,7 +383,8 @@ export function Widget({
                 )}
               </span>
             </button>
-          ))}
+            );
+          })}
         </div>
       )}
       {visibleAccounts.length > display.maxAccounts && (

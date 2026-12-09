@@ -1630,7 +1630,8 @@ body.widget-body {
   font-size: 12px;
 }
 .privacy-note {
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .settings-row strong {
   font-size: 14px;
@@ -1963,7 +1964,7 @@ body.widget-body #root {
   }
 }
 .widget-shell {
-  width: 280px;
+  width: 100%;
   max-width: 100%;
 }
 
@@ -2068,7 +2069,7 @@ html.widget-root #root {
   position: absolute;
   top: 0;
   left: 0;
-  width: 280px;
+  width: var(--widget-width, 280px);
   max-width: none;
   visibility: hidden;
 }
@@ -2424,8 +2425,9 @@ html.widget-root #root {
 }
 .settings-hint {
   margin: 0;
-  color: var(--ink-3);
-  font-size: 9px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.5;
 }
 .button-danger {
   border: 1px solid var(--red-line);
@@ -2663,10 +2665,18 @@ html.widget-root #root {
   overflow-y: auto;
 }
 .widget-row {
-  grid-template-columns: 70px minmax(0, 1fr);
+  grid-template-columns: clamp(76px, 28%, 116px) minmax(0, 1fr);
   align-items: start;
   min-height: 38px;
   padding: 4px 3px;
+}
+.widget-row.is-icon-only {
+  grid-template-columns: 24px minmax(0, 1fr);
+}
+.widget-row.is-icon-only .widget-identity {
+  align-items: center;
+  justify-content: center;
+  padding-top: 2px;
 }
 .widget-product {
   min-height: 18px;

@@ -185,6 +185,7 @@ export const messages = {
     "阿里百炼 API（阿里云账户余额）",
     "Alibaba Bailian API (Alibaba Cloud account balance)",
   ],
+  "provider.antigravity_cli.name": ["Antigravity · agy CLI", "Antigravity · agy CLI"],
   "provider.bailian_token_plan.name": ["阿里百炼 Token Plan", "Alibaba Bailian Token Plan"],
   "overview.summary": [
     "集中查看额度、重置时间与 API 账号余额。",
@@ -511,6 +512,12 @@ export const messages = {
     "修改后立即保存。异常和过期状态始终显示。",
     "Changes are saved immediately. Errors and stale states are always shown.",
   ],
+  "widget.width": ["浮窗宽度", "Widget width"],
+  "widget.widthHelp": [
+    "调节浮窗横向宽度，配合产品名称与别名显示避免文字截断。",
+    "Adjust the widget width to keep names and reset times from clipping.",
+  ],
+  "widget.productName": ["产品名称", "Product name"],
   "widget.progress": ["额度进度条", "Quota progress bars"],
   "metric.resetTime": ["重置时间", "Reset time"],
   "widget.accountCount": ["显示账号数", "Accounts to show"],
@@ -776,6 +783,26 @@ export const messages = {
     "CLI 查询超时，请检查网络后重试",
     "CLI query timed out. Check your network and retry.",
   ],
+  "status.agy_cli_not_found": [
+    "未在 PATH 或默认目录找到 agy CLI；请检查 Antigravity CLI 安装与环境变量",
+    "Antigravity CLI (agy) not found in PATH or default directory. Check installation and PATH.",
+  ],
+  "status.agy_cli_incompatible": [
+    "agy CLI 缺少 usage --json 命令支持，请更新 Antigravity CLI",
+    "agy CLI does not support usage --json. Update Antigravity CLI.",
+  ],
+  "status.agy_auth_required": [
+    "Antigravity CLI 未登录或登录已失效，请先在 Antigravity 登录账号",
+    "Antigravity CLI login is missing or expired. Sign in to Antigravity first.",
+  ],
+  "status.agy_quota_unavailable": [
+    "Antigravity CLI 未返回可用额度窗口；请核对当前账号与套餐状态",
+    "Antigravity CLI returned no usable quota windows. Check your account and plan.",
+  ],
+  "status.agy_query_failed": [
+    "Antigravity CLI 查询失败，请在 PowerShell 运行 agy usage --json 检查登录与网络",
+    "Antigravity CLI query failed. Run agy usage --json in PowerShell to check login and network.",
+  ],
   "status.permission_denied": ["权限不足", "Permission denied"],
   "status.rate_limited": ["平台限流 · 等待重试", "Rate limited · waiting to retry"],
   "status.network_error": [
@@ -869,6 +896,30 @@ export const messages = {
   "provider.claude_code.networkNote": [
     "查询使用应用的网络设置，支持 HTTP、SOCKS5 和 SOCKS5h 代理。",
     "Queries use the app’s network settings and support HTTP, SOCKS5 and SOCKS5h proxies.",
+  ],
+  "provider.antigravity_cli.capability": [
+    "官方 agy CLI · 模型分组 5 小时 / 周剩余额度",
+    "Official agy CLI · per-model-group 5-hour / weekly remaining quotas",
+  ],
+  "provider.antigravity_cli.status": [
+    "实验性 / 本机 CLI 查询已实测",
+    "Experimental / local CLI query verified",
+  ],
+  "provider.antigravity_cli.limitation": [
+    "使用本机官方 agy CLI 当前登录账号查询各模型分组的 5 小时与周剩余额度。仅执行只读命令 agy usage --json，不读取或改写登录文件。共用一个本机登录来源，切换账号后请重新测试。",
+    "Uses the account signed in to the official local agy CLI to query 5-hour and weekly remaining quotas per model group. Runs read-only agy usage --json without reading or modifying auth files. One shared local CLI login: test again after switching accounts.",
+  ],
+  "provider.antigravity_cli.setupInstructions": [
+    "先在本机安装并登录 Antigravity 及官方 agy CLI，然后在 PowerShell 确认命令可用：\nagy usage --json\n安装或更新 PATH 后请重新启动本应用。切换登录后请重新测试。",
+    "Install and sign in to Antigravity and the official agy CLI, then verify in PowerShell:\nagy usage --json\nRestart this app after installing or updating PATH. Test again after switching logins.",
+  ],
+  "provider.antigravity_cli.authorizationLabel": [
+    "我授权应用调用本机官方 agy CLI（agy usage --json）只读查询当前登录账号的剩余额度",
+    "I authorize this app to call the official local agy CLI (agy usage --json) to query remaining quotas for the current login",
+  ],
+  "provider.antigravity_cli.networkNote": [
+    "此 CLI 仅沿用自身网络与登录环境；暂不支持应用指定的直连或自定义代理。",
+    "This CLI uses its own network and login environment. App-specified direct connections and custom proxies are not supported yet.",
   ],
   "provider.bailian_token_plan.capability": [
     "官方 CLI · 个人 Token Plan 月额度 / 已报告窗口",

@@ -34,6 +34,7 @@ export function ConnectionEditor({
   // Temporarily hide app-server from new connections; existing accounts remain manageable.
   const selectableProviders = localizedProviders.filter((p) => p.id !== "codex" || value.id !== null);
   const isCli = ["cli", "local_oauth"].includes(selected?.authMethod ?? "");
+  const isCliManagedNetwork = selected?.networkKind === "cli_managed";
   const credentialLabel = selected?.authMethod === "access_key_pair" ? "AccessKey Secret" : "API Key";
   useEffect(() => {
     if (busy || error || probe) feedback.current?.scrollIntoView({ block: "nearest" });
@@ -179,6 +180,10 @@ export function ConnectionEditor({
                       baseUrl: p.baseUrls[0] ?? "",
                       enabled: false,
                       cliAuthorized: false,
+                      network: {
+                        mode: p.networkKind === "cli_managed" ? "system" : "inherit",
+                        proxyUrl: "",
+                      },
                     });
                 }}
               />
@@ -225,8 +230,15 @@ export function ConnectionEditor({
                       <details>
                         <summary>{t("network.mode")}</summary>
                         <NetworkFields
-                          value={value.network ?? { mode: "inherit", proxyUrl: "" }}
+                          value={
+                            value.network ?? {
+                              mode: isCliManagedNetwork ? "system" : "inherit",
+                              proxyUrl: "",
+                            }
+                          }
                           onChange={(network) => update({ network })}
+                          hideModeLabel
+                          systemOnly={isCliManagedNetwork}
                         />
                         {isCli && <p className="settings-hint">{selected.networkNote}</p>}
                       </details>
@@ -360,7 +372,12 @@ export function ConnectionEditor({
                 type="button"
                 className="button button-primary"
                 disabled={!selected?.supported}
-                onClick={() => setChoosing(false)}
+                onClick={() => {
+                  if (isCliManagedNetwork && value.network?.mode !== "system") {
+                    update({ network: { mode: "system", proxyUrl: "" } });
+                  }
+                  setChoosing(false);
+                }}
               >
                 {t("picker.next")}
               </button>

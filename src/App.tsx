@@ -86,10 +86,12 @@ const defaultSettings = (): AppSettings => ({
     frostedGlass: false,
     fadeWhenIdle: true,
     idleOpacity: 10,
+    showProductName: true,
     showAlias: false,
     showProgress: true,
     showReset: true,
     maxAccounts: 4,
+    width: 280,
   },
   theme: "system",
 });

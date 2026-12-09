@@ -36,6 +36,15 @@ pub fn reset_after_disable(window: &WebviewWindow) {
     });
 }
 
+pub fn apply_width(window: &WebviewWindow, width: u16) {
+    let widget = window.clone();
+    let _ = window.run_on_main_thread(move || {
+        if let Err(error) = platform::resize_width(&widget, u32::from(width)) {
+            eprintln!("无法更新浮窗宽度：{error}");
+        }
+    });
+}
+
 pub async fn reset_after_hide(window: &WebviewWindow) -> Result<(), String> {
     on_main(window, platform::reset).await
 }
@@ -70,10 +79,29 @@ mod platform {
         Ok(())
     }
 
+    pub fn resize_width(window: &WebviewWindow, width: u32) -> Result<(), String> {
+        let scale = window.scale_factor().unwrap_or(1.0);
+        let height = window
+            .inner_size()
+            .map(|size| (f64::from(size.height) / scale).round() as u32)
+            .unwrap_or(185)
+            .clamp(80, 420);
+        window
+            .set_size(tauri::LogicalSize::new(width.clamp(240, 440), height))
+            .map_err(|error| error.to_string())
+    }
+
     pub fn apply(window: &WebviewWindow, action: Action) -> Result<(), String> {
         if let Action::Resize(height) = action {
+            let state = window.state::<super::super::AppState>();
+            let width = state
+                .settings
+                .lock()
+                .map(|s| u32::from(s.widget_display.width))
+                .unwrap_or(280)
+                .clamp(240, 440);
             window
-                .set_size(tauri::LogicalSize::new(280, height.clamp(80, 420)))
+                .set_size(tauri::LogicalSize::new(width, height.clamp(80, 420)))
                 .map_err(|error| error.to_string())?;
         }
         Ok(())
@@ -174,8 +202,10 @@ mod platform {
             (f64::from(dip) * self.scale).round() as i32
         }
 
-        fn placement(self, parked: bool, height: u32) -> Bounds {
-            let width = self.px(if parked { 8 } else { 280 }).min(self.area.width());
+        fn placement(self, parked: bool, width: u32, height: u32) -> Bounds {
+            let width = self
+                .px(if parked { 8 } else { width })
+                .min(self.area.width());
             let height = self
                 .px(if parked { TAB_HEIGHT_DIP } else { height })
                 .min(self.area.height());
@@ -198,6 +228,7 @@ mod platform {
         anchor: Option<Anchor>,
         parked: bool,
         moving: bool,
+        width: u32,
         height: u32,
     }
 
@@ -206,6 +237,7 @@ mod platform {
             anchor: None,
             parked: false,
             moving: false,
+            width: 280,
             height: 185,
         };
     }
@@ -299,7 +331,7 @@ mod platform {
             Side::Right if anchor.area.right == screen.right => screen.right,
             _ => return false,
         };
-        let tab = anchor.placement(true, 0);
+        let tab = anchor.placement(true, 280, 0);
         !monitors.iter().any(|other| {
             other.left <= edge
                 && edge < other.right
@@ -308,7 +340,11 @@ mod platform {
         })
     }
 
-    fn candidate(window: &WebviewWindow, height: u32) -> Result<Option<Anchor>, String> {
+    fn candidate(
+        window: &WebviewWindow,
+        width_dip: u32,
+        height: u32,
+    ) -> Result<Option<Anchor>, String> {
         let cursor = window
             .cursor_position()
             .map_err(|error| error.to_string())?;
@@ -326,7 +362,7 @@ mod platform {
         let size = window.outer_size().map_err(|error| error.to_string())?;
         let area = work_area(&monitor);
         let scale = monitor.scale_factor();
-        let width = (280.0 * scale).round() as i32;
+        let width = (f64::from(width_dip) * scale).round() as i32;
         let full_height = (f64::from(height) * scale).round() as i32;
         if width > area.width() || full_height > area.height() {
             return Ok(None);
@@ -372,6 +408,7 @@ mod platform {
     enum Change {
         FinishDrag,
         Reset,
+        ResizeWidth(u32),
         Ui(Action),
     }
 
@@ -383,23 +420,29 @@ mod platform {
         apply_change(window, Change::Reset)
     }
 
+    pub fn resize_width(window: &WebviewWindow, width: u32) -> Result<(), String> {
+        apply_change(window, Change::ResizeWidth(width))
+    }
+
     fn apply_change(window: &WebviewWindow, change: Change) -> Result<(), String> {
         let current = DOCK.get();
         let mut next = current;
         let mut placement = None;
         let state = window.state::<super::super::AppState>();
-        let (enabled, frosted_glass) = {
+        let (enabled, frosted_glass, configured_width) = {
             let settings = state.settings.lock().map_err(|error| error.to_string())?;
             (
                 settings.widget_display.dock_at_edge,
                 settings.widget_display.frosted_glass,
+                u32::from(settings.widget_display.width).clamp(240, 440),
             )
         };
+        next.width = configured_width;
 
         match change {
             Change::FinishDrag => {
                 next.anchor = if enabled {
-                    candidate(window, next.height)?
+                    candidate(window, next.width, next.height)?
                 } else {
                     None
                 };
@@ -432,23 +475,24 @@ mod platform {
                             scale: monitor.scale_factor(),
                             ..anchor
                         }
-                        .placement(false, next.height),
+                        .placement(false, next.width, next.height),
                     );
                 } else {
-                    placement = Some(anchor.placement(false, next.height));
+                    placement = Some(anchor.placement(false, next.width, next.height));
                 }
             }
+            Change::ResizeWidth(width) => next.width = width.clamp(240, 440),
             Change::Ui(Action::Resize(height)) => next.height = height.clamp(80, 420),
             _ => return Ok(()),
         }
 
         let geometry_changed = next.anchor != current.anchor
             || next.parked != current.parked
-            || (next.height != current.height && !next.parked);
+            || ((next.height != current.height || next.width != current.width) && !next.parked);
         if geometry_changed && !next.moving {
             placement = placement.or_else(|| {
                 next.anchor
-                    .map(|anchor| anchor.placement(next.parked, next.height))
+                    .map(|anchor| anchor.placement(next.parked, next.width, next.height))
             });
         }
         let parking = next.parked && !current.parked;
@@ -459,9 +503,13 @@ mod platform {
         PARKED.store(next.parked, Ordering::Relaxed);
         let result = if let Some(bounds) = placement {
             move_window(window, bounds)
-        } else if matches!(change, Change::Ui(Action::Resize(_))) && next.anchor.is_none() {
+        } else if matches!(
+            change,
+            Change::Ui(Action::Resize(_)) | Change::ResizeWidth(_)
+        ) && next.anchor.is_none()
+        {
             window
-                .set_size(tauri::LogicalSize::new(280, next.height))
+                .set_size(tauri::LogicalSize::new(next.width, next.height))
                 .map_err(|error| error.to_string())
         } else {
             Ok(())
@@ -524,13 +572,15 @@ mod platform {
                 scale: 1.5,
                 top: 740,
             };
-            let tab = anchor.placement(true, 0);
-            let panel = anchor.placement(false, 185);
+            let tab = anchor.placement(true, 280, 0);
+            let panel = anchor.placement(false, 280, 185);
+            let wide = anchor.placement(false, 360, 185);
             assert_eq!(
                 (tab.left, tab.top, tab.width(), tab.height()),
                 (-12, 692, 12, 108)
             );
             assert_eq!((panel.left, panel.bottom, panel.width()), (-420, 800, 420));
+            assert_eq!((wide.left, wide.right, wide.width()), (-540, 0, 540));
         }
 
         #[test]

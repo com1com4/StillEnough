@@ -38,4 +38,11 @@ describe("product picker registry", () => {
     expect(pickerEntry(future).productLabel).toBe("Future Provider");
     expect(filterPickerProviders([future], "future")).toEqual([future]);
   });
+  it("exposes antigravity_cli under Antigravity platform and matches agy keyword", () => {
+    const agy = provider("antigravity_cli", "Antigravity · agy CLI");
+    const entry = pickerEntry(agy);
+    expect(entry.platform).toBe("Antigravity");
+    expect(entry.product).toBe("agy CLI");
+    expect(filterPickerProviders([agy], "agy").map((p) => p.id)).toEqual(["antigravity_cli"]);
+  });
 });

@@ -22,12 +22,13 @@ Context7 本次查得[官方本地 Server API 文档](https://www.kimi.com/code/
 | MiniMax Token Plan / minimax_token_plan | 已接入，用户实测读取成功 | 套餐 remains 接口 | 2026-10-16 用户确认已连接并成功读取；套餐/区域覆盖及重置边界待验 |
 | 百炼 API / bailian_api | 已接入 · 实验性 | 官方阿里云账户余额 | 合成测试；签名/权限/真实金额待验，非百炼独立钱包 |
 | 百炼个人 Token Plan / bailian_token_plan | 已实测读取成功，登录体验待改善 | 官方 CLI 个人套餐 | 2026-10-16 用户反馈登录 Token 容易过期，影响持续使用；不是查询请求超时；控制台数值/重置对照待验 |
+| Antigravity · agy CLI / antigravity_cli | 已接入 · 实验性（本机 CLI 查询已实测） | 授权调用官方 `agy usage --json`，各模型分组 5h/周剩余额度 | 2026-12-09 本机 `agy.exe` 1.5.27 只读查询验证成功；未登录/耗尽/限流真实输出与桌面完整交互待验 |
 
 本次用户确认仅覆盖所用账号的连接与读取，不代表所有套餐、地区、重置边界或完整桌面流程已验证。“阿里”的反馈按个人 Token Plan 的官方 CLI 登录来源记录，不扩展为阿里云 AccessKey 账户余额已实测。
 
-详情：[Codex HTTP](providers/codex-http.md)、[Codex app-server](providers/codex.md)、[Claude](providers/claude_code.md)、[DeepSeek](providers/deepseek_api.md)、[MiniMax API](providers/minimax_api.md)、[MiniMax Token Plan](providers/minimax_token_plan.md)、[百炼 API](providers/bailian_api.md)、[百炼个人 Token Plan](providers/bailian_token_plan.md)。
+详情：[Codex HTTP](providers/codex-http.md)、[Codex app-server](providers/codex.md)、[Claude](providers/claude_code.md)、[DeepSeek](providers/deepseek_api.md)、[MiniMax API](providers/minimax_api.md)、[MiniMax Token Plan](providers/minimax_token_plan.md)、[百炼 API](providers/bailian_api.md)、[百炼个人 Token Plan](providers/bailian_token_plan.md)、[Antigravity · agy CLI](providers/antigravity_cli.md)。
 
-GLM、Kimi 的编程套餐已加入实验性适配，见下方地区说明；Gemini、Antigravity 未接入。
+GLM、Kimi 的编程套餐已加入实验性适配，见下方地区说明；Gemini 独立入口未接入。
 
 ## 接入要求
 
