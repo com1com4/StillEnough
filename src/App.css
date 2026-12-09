@@ -1640,7 +1640,7 @@ body.widget-body {
   font-size: 12px;
 }
 .settings-row select {
-  font-size: 12px;
+  font-size: 13px;
 }
 body.widget-body {
   min-width: 0;
@@ -2241,7 +2241,7 @@ html.widget-root #root {
   border-radius: 6px;
   background: transparent;
   color: var(--ink-2);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 .segmented button.selected,
@@ -2356,6 +2356,7 @@ html.widget-root #root {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  font-size: 13px;
 }
 .settings-inline input[type="text"],
 .settings-inline input:not([type]) {
@@ -2363,14 +2364,14 @@ html.widget-root #root {
   padding: 0 9px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 13px;
 }
 .switch {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--ink-2);
-  font-size: 10px;
+  font-size: 13px;
 }
 .settings-card input[type="checkbox"] {
   appearance: none;
@@ -2466,12 +2467,15 @@ html.widget-root #root {
 .widget-account-option span {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 .widget-account-option small {
-  color: var(--ink-3);
-  font-size: 9px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.4;
 }
 .settings-row input[type="range"] {
   width: 160px;
@@ -2501,11 +2505,12 @@ html.widget-root #root {
 }
 .theme-picker button strong {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 13px;
 }
 .theme-picker button small {
-  color: var(--ink-3);
-  font-size: 9px;
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.45;
 }
 .theme-picker button.selected {
   border-color: var(--blue-line);
@@ -2807,8 +2812,8 @@ html.widget-root #root {
   flex-shrink: 0;
 }
 .widget-order-actions .button {
-  padding: 4px 6px;
-  font-size: 11px;
+  padding: 4px 8px;
+  font-size: 12px;
 }
 
 /* One account per row keeps ordering readable with any selected count. */

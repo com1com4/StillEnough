@@ -1,5 +1,12 @@
 # 当前待办与验证
 
+## v0.6.0 版本更新（2026-12-10）
+
+- [x] 新增 `antigravity_cli`（`cli://antigravity/usage`）适配器与 `agy` CLI 路径缓存/非交互子进程优化；新增设置页「浮窗宽度」滑块（`240–440px`）与「产品名称」开关、浮窗多分组轮换与短品牌名，并统一设置页及连接提示字号层级。
+- [x] 同步 GUI、CLI、workspace 和 `Cargo.lock` 本地包版本到 `0.6.0`，更新中英文 README、版本管理与 [版本说明](docs/releases/v0.6.0.md)。
+- [x] 版本一致性、版本脚本测试 1 项、前端测试 55 项、TypeScript、ESLint、Vite 构建与 Rust 工作区 Clippy 全部通过。
+- [x] GUI 与 CLI `0.6.0` release 构建完成，便携 ZIP（`StillEnough-v0.6.0-windows-x64.zip`）双端版本、x64 架构、白名单及 `SHA256SUMS.txt` 校验通过。
+
 ## Antigravity · agy CLI 接入（2026-12-09）
 
 - [x] 新增 `antigravity_cli`（`cli://antigravity/usage`）适配器：在 `stillenough-core` 注册契约、网络类型（`network_kind`）与专属错误码（`agy_cli_not_found`、`agy_cli_incompatible`、`agy_auth_required`、`agy_quota_unavailable`、`agy_query_failed`），在桌面后端实现 `src-tauri/src/providers/antigravity_cli.rs`。

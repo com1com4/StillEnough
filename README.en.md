@@ -21,7 +21,7 @@ An AI quota monitor and API balance tracker for the Windows desktop. Check remai
 - **Chinese and English UI**: choose the system language, Simplified Chinese, or English. The main window, widget, and tray share the locally saved preference.
 - **CLI / AI Agent access**: the GUI and CLI ship together. After authorization in the main window, query accounts and quotas or request a background refresh, with JSON output, timeouts, and explicit exit codes.
 
-The current source version is **0.5.1**, in early development. This release improves font sizes, contrast, and spacing in the main window's quota alerts panel. See the [release notes (Chinese)](docs/releases/v0.5.1.md).
+The current source version is **0.6.0**, in early development. This release adds Antigravity · agy CLI quota queries, widget width and product-name visibility controls, grouped widget rotation, and unified settings typography. See the [release notes (Chinese)](docs/releases/v0.6.0.md).
 
 ## Screenshots
 
@@ -46,10 +46,11 @@ These screenshots show the running v0.1.0 application.
 | MiniMax Token Plan | Plan key for the selected region | Shared quota pool with 5-hour and weekly windows | Implemented; successful reads reported by the user |
 | Alibaba Cloud Bailian API | Alibaba Cloud AccessKey ID / Secret | Cash balance and available credit for the entire Alibaba Cloud account, not a Bailian-specific balance | Implemented · experimental; real-account validation pending |
 | Alibaba Cloud Bailian personal Token Plan | Authorized queries through the logged-in official bl CLI | Monthly quota and reset time | Successful reads confirmed; login tokens expire frequently and re-login needs improvement |
+| Antigravity · agy CLI | Authorized queries through the logged-in official agy CLI | Per-model-group 5-hour / weekly remaining quotas and reset times | Implemented · experimental (local CLI query verified) |
 
 “Implemented” means connection setup, test queries, and background refresh are available. User-reported successful reads are based on feedback dated 2026-10-16 and cover only the accounts used, not all plans, regions, or long-running behavior. See [provider documentation (Chinese)](docs/PROVIDERS.md) for sources and validation records.
 
-The Codex app-server adapter remains available for existing accounts; new Codex connections use HTTP. MiniMax international API/Token Plan, GLM China/international Coding Plan, Kimi China/international Code, and Moonshot API balance connections are experimental and await real-account validation. GLM API wallet support is blocked by the lack of a reliable query contract. Gemini and Antigravity are not integrated.
+The Codex app-server adapter remains available for existing accounts; new Codex connections use HTTP. MiniMax international API/Token Plan, GLM China/international Coding Plan, Kimi China/international Code, and Moonshot API balance connections are experimental and await real-account validation. GLM API wallet support is blocked by the lack of a reliable query contract. Standalone Gemini is not integrated.
 
 ## Getting started
 
