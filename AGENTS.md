@@ -34,3 +34,5 @@
 每阶段报告：已实现内容、运行方法、实际执行的检查、未验证部分和下一步。不能把前端浏览器预览通过说成 Windows 桌面测试通过。无法运行 Windows 时提交待实测清单。
 
 预期工程建立后提供：pnpm dev、pnpm tauri dev、pnpm build、pnpm test、pnpm lint、pnpm typecheck，以及 cargo fmt/check/clippy/test 对应验证方式。初始化前这些命令尚不存在。
+
+发布 GitHub Release 时，本机未安装 `gh` CLI，不要提示用户手动到网页创建；直接通过 PowerShell 调用 `git credential fill` 获取 GitHub 凭据（仅在进程内存中使用，严禁打印或落盘）并调用 GitHub REST API 创建对应 tag 的 Release（正文取 `docs/releases/v<version>.md`），同时上传 `output/release/v<version>/StillEnough-v<version>-windows-x64.zip` 与 `output/release/v<version>/SHA256SUMS.txt`。
