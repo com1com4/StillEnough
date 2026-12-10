@@ -45,7 +45,7 @@ impl Provider for AntigravityCliProvider {
         Box::pin(async move {
             self.validate_url(url)
                 .map_err(|_| FetchError::new("unsupported"))?;
-            // 优先复用已验证兼容的 agy 路径，避免每次刷新重复启动 `agy usage --help` 子进程。
+            // 优先复用已验证兼容的 agy 路径。
             if let Some(launch) = cached_launch() {
                 match query(&launch).await {
                     Ok(metrics) => return Ok(metrics),
@@ -61,9 +61,11 @@ impl Provider for AntigravityCliProvider {
                 }
             }
             let candidates = discover()?;
-            let launch = select(candidates).await?;
-            store_cached_launch(launch.clone());
-            query(&launch).await
+            let (launch, result) = fetch_from_candidates(candidates).await;
+            if let Some(valid) = launch {
+                store_cached_launch(valid);
+            }
+            result
         })
     }
 }
@@ -169,10 +171,55 @@ async fn probe(launch: &Launch) -> Result<(), FetchError> {
     Ok(())
 }
 
-async fn select(candidates: Vec<Launch>) -> Result<Launch, FetchError> {
-    select_with(candidates, |launch| async move { probe(&launch).await }).await
+async fn fetch_from_candidates(
+    candidates: Vec<Launch>,
+) -> (Option<Launch>, Result<Vec<QuotaMetric>, FetchError>) {
+    fetch_with_candidates(
+        candidates,
+        |launch| async move { query(&launch).await },
+        |launch| async move { probe(&launch).await },
+    )
+    .await
 }
 
+/// 首次刷新直接执行 `agy usage --json`，避免多余的 `usage --help` 子进程；
+/// 仅在查询失败且疑似同名不兼容程序时才回退探测。
+async fn fetch_with_candidates<Q, QFut, P, PFut>(
+    candidates: Vec<Launch>,
+    run_query: Q,
+    run_probe: P,
+) -> (Option<Launch>, Result<Vec<QuotaMetric>, FetchError>)
+where
+    Q: Fn(Launch) -> QFut,
+    QFut: std::future::Future<Output = Result<Vec<QuotaMetric>, FetchError>>,
+    P: Fn(Launch) -> PFut,
+    PFut: std::future::Future<Output = Result<(), FetchError>>,
+{
+    let mut last_error = FetchError::new("agy_cli_not_found");
+    for launch in candidates {
+        match run_query(launch.clone()).await {
+            Ok(metrics) => return (Some(launch), Ok(metrics)),
+            Err(error)
+                if matches!(
+                    error.code,
+                    "agy_auth_required" | "rate_limited" | "agy_quota_unavailable" | "cli_timeout"
+                ) =>
+            {
+                return (Some(launch), Err(error));
+            }
+            Err(error) => {
+                // 仅在执行失败或输出结构异常时鉴别该候选是否为不兼容二进制。
+                match run_probe(launch.clone()).await {
+                    Ok(()) => return (Some(launch), Err(error)),
+                    Err(probe_err) => last_error = probe_err,
+                }
+            }
+        }
+    }
+    (None, Err(last_error))
+}
+
+#[cfg(test)]
 async fn select_with<F, Fut>(candidates: Vec<Launch>, check: F) -> Result<Launch, FetchError>
 where
     F: Fn(Launch) -> Fut,
@@ -238,7 +285,7 @@ async fn execute_capture(
         .stderr(Stdio::piped())
         .kill_on_drop(true);
     #[cfg(windows)]
-    command.creation_flags(0x08000000 | 0x00000200); // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+    command.creation_flags(0x08000000); // CREATE_NO_WINDOW
 
     let mut child = command
         .spawn()
@@ -667,6 +714,63 @@ mod tests {
         .await
         .unwrap();
         assert_eq!(selected, b);
+    }
+
+    #[tokio::test]
+    async fn fetch_with_candidates_skips_probe_on_direct_query_success_and_falls_back_on_error() {
+        use std::sync::{
+            atomic::{AtomicUsize, Ordering},
+            Arc,
+        };
+        let a = Launch {
+            program: PathBuf::from("a"),
+            directory: PathBuf::from("."),
+        };
+        let b = Launch {
+            program: PathBuf::from("b"),
+            directory: PathBuf::from("."),
+        };
+
+        // 正常首次查询：直接走 query，不触发额外 probe 子进程
+        let probe_calls = Arc::new(AtomicUsize::new(0));
+        let probe_calls_clone = Arc::clone(&probe_calls);
+        let (cached, result) = fetch_with_candidates(
+            vec![a.clone()],
+            |_| async move { Ok(vec![]) },
+            move |_| {
+                let calls = Arc::clone(&probe_calls_clone);
+                async move {
+                    calls.fetch_add(1, Ordering::SeqCst);
+                    Ok(())
+                }
+            },
+        )
+        .await;
+        assert_eq!(cached, Some(a.clone()));
+        assert!(result.is_ok());
+        assert_eq!(probe_calls.load(Ordering::SeqCst), 0);
+
+        // 首个候选不兼容时：回退 probe 鉴别并切换到下一个候选
+        let (cached, result) = fetch_with_candidates(
+            vec![a.clone(), b.clone()],
+            |launch| async move {
+                if launch.program == Path::new("a") {
+                    Err(FetchError::new("agy_query_failed"))
+                } else {
+                    Ok(vec![])
+                }
+            },
+            |launch| async move {
+                if launch.program == Path::new("a") {
+                    Err(FetchError::new("agy_cli_incompatible"))
+                } else {
+                    Ok(())
+                }
+            },
+        )
+        .await;
+        assert_eq!(cached, Some(b));
+        assert!(result.is_ok());
     }
 
     #[tokio::test]

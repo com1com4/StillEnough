@@ -12,7 +12,7 @@
 2. 补充检查 Windows 默认官方安装目录 `%LOCALAPPDATA%\agy\bin`。
 3. 仅执行原生可执行文件 `agy.exe`，不执行 shell shim。
 
-授权后先执行 `agy usage --help`（单次 3 秒超时、整轮 15 秒超时）确认支持 `usage` 与 `--json`；查询执行 `agy usage --json`（30 秒超时、隐藏控制台窗口、输出上限 128 KiB）。原始 stderr 与非白名单错误文本不透传前端、日志或导出包。
+授权后查询直接执行 `agy usage --json`（30 秒超时、纯 `CREATE_NO_WINDOW` 隐藏控制台窗口、输出上限 128 KiB）并缓存已验证路径；仅在查询失败且疑似同名不兼容程序时才按需回退执行 `agy usage --help`（单次 3 秒超时）鉴别兼容性。原始 stderr 与非白名单错误文本不透传前端、日志或导出包。
 
 ## 查询与字段映射
 

@@ -21,7 +21,7 @@ An AI quota monitor and API balance tracker for the Windows desktop. Check remai
 - **Chinese and English UI**: choose the system language, Simplified Chinese, or English. The main window, widget, and tray share the locally saved preference.
 - **CLI / AI Agent access**: the GUI and CLI ship together. After authorization in the main window, query accounts and quotas or request a background refresh, with JSON output, timeouts, and explicit exit codes.
 
-The current source version is **0.6.0**, in early development. This release adds Antigravity · agy CLI quota queries, widget width and product-name visibility controls, grouped widget rotation, and unified settings typography. See the [release notes (Chinese)](docs/releases/v0.6.0.md).
+The current source version is **0.6.1**, in early development. This release fixes an issue on Windows where an existing console window briefly flashed into focus on the first Antigravity · agy CLI refresh after launch. See the [release notes (Chinese)](docs/releases/v0.6.1.md).
 
 ## Screenshots
 

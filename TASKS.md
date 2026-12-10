@@ -1,5 +1,13 @@
 # 当前待办与验证
 
+## v0.6.1 版本更新（2026-12-10）
+
+- [x] 修复 Windows 上启动后首次触发 `antigravity_cli`（`agy.exe`）刷新时，后台已打开的命令行窗口短暂切出闪现的问题：将 `agy.exe` 子进程创建标志统一为纯 `CREATE_NO_WINDOW`（`0x08000000`），移除多余的 `CREATE_NEW_PROCESS_GROUP`；首次刷新直接执行 `agy usage --json` 并缓存已验证路径，仅在失败且疑似不兼容时按需回退 `agy usage --help` 探测。
+- [x] 同步 GUI、CLI、workspace 和 `Cargo.lock` 本地包版本到 `0.6.1`，更新中英文 README、版本管理、Provider 文档与 [版本说明](docs/releases/v0.6.1.md)。
+- [x] 自动检查：版本一致性、版本脚本测试 1 项、前端测试 55 项、TypeScript、ESLint、Vite 构建、Rust `fmt` 与工作区 `clippy` 全部通过；`providers::antigravity_cli` 7 项离线测试、`live_agy_cli_read_only_query` 真机只读测试、`stillenough-core` 16 项与 `stillenough-cli` 1 项均通过（既有测试 `a_successful_refresh_records_one_alert_and_prunes_by_configured_retention` 仍受硬编码旧日期影响，与本次改动无关）。
+- [x] 用户实测验证：Windows Release 版冷启动后首次触发 `agy` 刷新已不再引发后台命令行窗口闪现。
+- [x] GUI 与 CLI `0.6.1` release 构建完成（NSIS 安装包 `StillEnough_0.6.1_x64-setup.exe`），便携 ZIP（`StillEnough-v0.6.1-windows-x64.zip`）双端版本、x64 架构、白名单及 `SHA256SUMS.txt` 校验通过。
+
 ## v0.6.0 版本更新（2026-12-10）
 
 - [x] 新增 `antigravity_cli`（`cli://antigravity/usage`）适配器与 `agy` CLI 路径缓存/非交互子进程优化；新增设置页「浮窗宽度」滑块（`240–440px`）与「产品名称」开关、浮窗多分组轮换与短品牌名，并统一设置页及连接提示字号层级。
