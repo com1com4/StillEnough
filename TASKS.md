@@ -1,5 +1,13 @@
 # 当前待办与验证
 
+## v0.6.2 版本更新（2026-12-11）
+
+- [x] 彻底修复 Windows 上后台定时刷新 `antigravity_cli`（`agy.exe`）额度时偶发弹出命令行/Windows Terminal 窗口并迅速关闭的问题：在调用 `agy.exe` 时传入 `AGY_CLI_DISABLE_AUTO_UPDATE=true`，禁止只读查询期间 `agy.exe` 内部派生未隐藏窗口的自动更新检查子进程。
+- [x] 同步 GUI、CLI、workspace 和 `Cargo.lock` 本地包版本到 `0.6.2`，更新中英文 README、版本管理、Provider 文档与 [版本说明](docs/releases/v0.6.2.md)。
+- [x] 自动检查：版本一致性、版本脚本测试 1 项、前端测试 55 项、TypeScript、ESLint、Vite 构建、Rust `fmt`、工作区 `clippy`、`stillenough-core` 16 项、`stillenough-cli` 1 项、`providers::antigravity_cli` 7 项离线测试及 `live_agy_cli_read_only_query` 真机只读测试均通过。
+- [x] 用户实测验证：Windows Release 版持续挂机多个定时刷新周期未再出现命令行/Windows Terminal 窗口闪现。
+- [x] GUI 与 CLI `0.6.2` release 构建完成（NSIS 安装包 `StillEnough_0.6.2_x64-setup.exe`），便携 ZIP（`StillEnough-v0.6.2-windows-x64.zip`）双端版本、x64 架构、白名单及 `SHA256SUMS.txt` 校验通过。
+
 ## v0.6.1 版本更新（2026-12-10）
 
 - [x] 修复 Windows 上启动后首次触发 `antigravity_cli`（`agy.exe`）刷新时，后台已打开的命令行窗口短暂切出闪现的问题：将 `agy.exe` 子进程创建标志统一为纯 `CREATE_NO_WINDOW`（`0x08000000`），移除多余的 `CREATE_NEW_PROCESS_GROUP`；首次刷新直接执行 `agy usage --json` 并缓存已验证路径，仅在失败且疑似不兼容时按需回退 `agy usage --help` 探测。

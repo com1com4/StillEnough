@@ -280,6 +280,8 @@ async fn execute_capture(
         .env("CI", "1")
         .env("NO_COLOR", "1")
         .env("TERM", "dumb")
+        // 禁用 agy CLI 后台自动更新检查，避免其内部派生未隐藏窗口的更新子进程导致终端闪窗。
+        .env("AGY_CLI_DISABLE_AUTO_UPDATE", "true")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
